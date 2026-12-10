@@ -1,29 +1,33 @@
-import socket 
-#1. creazione della socket
+import socket
+
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-#2. connessione al server remoto
-remote_ip = "127.0.0.1" 
+remote_ip = input("inserisci l'ip con il quale vuoi avviare una connessione: ")
 remote_port = 8000
 s.connect((remote_ip, remote_port))
+print(f"Connesso al server {remote_ip}:{remote_port}")
 
-
-while True:
-    inviato = False
-    #3. invio messaggio
-    while inviato == False:
-        msg = input(">> ").strip()
-        if msg!="":
-            s.sendall(msg.encode())
-            inviato=True
+try:
+    while True:
+        msg = ""
+        while not msg:
+            msg = input('>> ').strip()
+        s.sendall(msg.encode())
         if msg == 'exit':
             break
-    risposta = s.recv(4096).decode()
+        data = s.recv(4096)
+        if not data:
+            break
+        risp = data.decode().strip()
+        if risp == 'exit':
+            break
+        print(f"Server: {risp}")
 
-    if risposta == 'exit':
-        break
+except KeyboardInterrupt:
+    print("Chiusura CTRL-C")
+    try:
+        s.sendall(b'exit')
+    except OSError:
+        pass
 
-    print(f'Server: {risposta}')
-
-
-s.close()
-
+finally:
+    s.close()
